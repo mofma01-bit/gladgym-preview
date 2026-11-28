@@ -22040,14 +22040,41 @@ function g118하던(){ const w = liveOf(S.mid); if(!w){ go('workout'); return; }
      → 지금 칸(그 줄)이 숫자판 위 · 윗줄 아래에 오도록 스크롤 (숫자판에 가려지는 것까지 셈 · 숫자판 바로 위에 붙임) */
   /* 11/28 23:16 대표 「1번 시안」 — 숫자판을 그 종목 줄 바로 아래에 끼워 넣기 (안 A) · 시험 중엔 주소에 kpin=1 일 때만 (지금 ↔ 새 나란히 보기) */
   const 끼움 = /[?&]kpin=1/.test(location.search);
-  const 끼우기 = b => { const kp = document.getElementById('kpad'), 줄 = b.closest('.plr'); if(!kp || !줄 || kp.dataset.g48) return false;
-    if(줄.nextElementSibling !== kp) 줄.after(kp); kp.classList.add('kpin'); document.body.classList.add('kpinon');
-    const 맞추기 = () => { const 탑 = document.getElementById('top'), 위 = (탑 ? 탑.getBoundingClientRect().bottom : 0) + 8, r = 줄.getBoundingClientRect(), k = kp.getBoundingClientRect();
-      const 남 = innerHeight - 위 - (k.bottom - r.top) - 12, 앞 = Math.max(0, Math.min(남, 110));      /* 위에 앞 종목이 조금 보이게 (최대 110px) */
-      const d = r.top - (위 + 앞); if(Math.abs(d) <= 2) return;
-      let sc = 줄.parentElement; while(sc && sc !== document.body && sc !== document.documentElement){ const o = getComputedStyle(sc).overflowY; if(/(auto|scroll)/.test(o) && sc.scrollHeight > sc.clientHeight + 2) break; sc = sc.parentElement; }
-      if(sc && sc !== document.body && sc !== document.documentElement) sc.scrollBy({ top:d, behavior:'auto' }); else (document.scrollingElement || document.documentElement).scrollBy({ top:d, behavior:'auto' }); };
-    requestAnimationFrame(맞추기); return true; };
+  /* 11/29 01:00 대표 「다음 세트나 완료가 안 보여 매번 내려야 · 다음 세트 누르면 표만이 아니라 전체 화면도 깜빡 · 그냥 칸만 이동하면」
+     → ① 숫자판이 열려 있는 동안 아래 「운동 추가 · 운동 마치기」 줄 숨김(숫자판에 완료가 있음) · 숫자판 끝(다음 · 완료)까지 늘 보이게
+       ② 화면을 다시 그려도 그리기 전에(같은 틀 안에서) 숫자판을 그 줄 아래로 되돌림 → 깜빡임 없음
+       ③ 같은 종목 안에서 다음 세트 = 화면 그대로 · 칸만 이동 / 다른 종목으로 갈 때만 스크롤 */
+  let 앞줄 = null;
+  const 지금줄 = () => { if(typeof 자판 === 'undefined' || !자판 || 자판.it == null) return null; const c = document.querySelector(`[data-act="plk:${자판.it}:${자판.i}:${자판.f}"]`) || document.querySelector(`[data-act^="plk:${자판.it}:"]`); return c && c.closest('.plr'); };
+  const 스크롤틀 = el => { let sc = el.parentElement; while(sc && sc !== document.body && sc !== document.documentElement){ const o = getComputedStyle(sc).overflowY; if(/(auto|scroll)/.test(o) && sc.scrollHeight > sc.clientHeight + 2) return sc; sc = sc.parentElement; } return document.scrollingElement || document.documentElement; };
+  let 판보관 = null, 내스크롤 = null;      /* 화면을 다시 그리면 #main 안의 숫자판이 같이 지워짐 → 같은 판을 그 자리에 다시 붙인다 */
+  const 자리잡기 = () => { let kp = document.getElementById('kpad'); if(!kp && 판보관 && document.body.classList.contains('kpon') && typeof 자판 !== 'undefined' && 자판) kp = 판보관;
+    const 줄 = 지금줄(); if(!kp || !줄 || kp.dataset.g48) return false; 판보관 = kp;
+    if(줄.nextElementSibling !== kp) 줄.after(kp); if(!kp.classList.contains('kpin')) kp.classList.add('kpin'); document.body.classList.add('kpinon');
+    const sc = 스크롤틀(줄), 틀 = sc === document.scrollingElement || sc === document.documentElement ? { top:0, bottom:innerHeight } : sc.getBoundingClientRect();
+    const 머 = document.querySelector('.plhd, .pltb > :first-child'), 머높 = 머 && getComputedStyle(머).position === 'sticky' ? 머.getBoundingClientRect().height : 0;
+    const 위 = Math.max(틀.top, (document.getElementById('top') || { getBoundingClientRect: () => ({ bottom:0 }) }).getBoundingClientRect().bottom) + 머높 + 6, 바닥 = 틀.bottom - 8;
+    /* 01:05 대표 「숫자판이 크다 · 크기를 줄여서 아이폰 미니부터 갤럭시 울트라까지 다 보이게」 — 남는 높이로 숫자 단추 높이를 정함(38~50px) */
+    const 패드 = kp.querySelector('.kp2pad'); if(패드){ const 고정 = kp.getBoundingClientRect().height - 패드.getBoundingClientRect().height, 가용 = 바닥 - 위 - 줄.getBoundingClientRect().height - 4;
+      let 키 = Math.floor((가용 - 고정 - 18) / 4); const 작게 = 키 < 44 || innerHeight < 700; kp.classList.toggle('kpS', 작게); if(작게) 키 = Math.floor((가용 - (고정 - 16) - 18) / 4);
+      키 = Math.max(38, Math.min(44, 키));      /* 기본도 44 로 낮춤 (01:05 「숫자판이 크다」) */ if(kp.style.getPropertyValue('--kk') !== 키 + 'px') kp.style.setProperty('--kk', 키 + 'px'); }
+    document.querySelectorAll('.plc.kp-on').forEach(x => { if(x.dataset.act !== `plk:${자판.it}:${자판.i}:${자판.f}`) x.classList.remove('kp-on'); });
+    { const c = document.querySelector(`[data-act="plk:${자판.it}:${자판.i}:${자판.f}"]`); if(c && !c.classList.contains('kp-on')) c.classList.add('kp-on'); }      /* 칸 표시도 그리기 전에 */
+    const r = 줄.getBoundingClientRect(), k = kp.getBoundingClientRect(), 새줄 = 앞줄 !== 줄.dataset.g119k; 앞줄 = 줄.dataset.g119k;
+    /* 화면을 다시 그리면 숫자판이 빠진 짧은 화면에서 스크롤을 되살려 위치가 잘림 → 같은 종목이면 아까 자리로 (그리기 전이라 안 보임) */
+    if(!새줄 && 내스크롤 != null && Math.abs(sc.scrollTop - 내스크롤) > 2){ sc.scrollTop = 내스크롤; }
+    const r2 = 줄.getBoundingClientRect(), k2 = kp.getBoundingClientRect();
+    let d = 0;
+    if(새줄){ const 남 = 바닥 - 위 - (k2.bottom - r2.top); d = r2.top - (위 + Math.max(0, Math.min(남, 110))); }      /* 다른 종목 = 앞 종목이 조금 보이게 */
+    else if(k2.bottom > 바닥) d = k2.bottom - 바닥;                                                                   /* 같은 종목 = 숫자판 끝이 잘릴 때만 */
+    else if(r2.top < 위) d = r2.top - 위;
+    if(r2.top - d < 위) d = r2.top - 위;                                                                                /* 그 줄은 늘 보이게 */
+    if(Math.abs(d) > 2) sc.scrollTop += d; 내스크롤 = sc.scrollTop; return true; };
+  const 끼우기 = b => 자리잡기();
+  if(끼움){ const 지켜 = () => { const m = document.getElementById('main'); if(!m){ setTimeout(지켜, 300); return; }
+      const 다시 = () => { if(document.body.classList.contains('kpon')){ document.querySelectorAll('.plr').forEach(x => { if(!x.dataset.g119k){ const c = x.querySelector('[data-act^="plk:"]'); if(c) x.dataset.g119k = c.dataset.act.split(':')[1]; } }); 자리잡기(); } else { 앞줄 = null; 판보관 = null; 내스크롤 = null; } };
+      new MutationObserver(다시).observe(m, { childList:true, subtree:true }); new MutationObserver(다시).observe(document.body, { childList:true }); };
+    setTimeout(지켜, 0); }
   const 보이게 = b => { if(!b) return; if(끼움 && 끼우기(b)) return; b.scrollIntoView({ block:'nearest', inline:'nearest' });
     const 맞추기 = () => { const kp = document.getElementById('kpad'), 줄 = b.closest('tr') || b, r = 줄.getBoundingClientRect();
       const 탑 = document.getElementById('top'), 머 = 줄.closest('table') && 줄.closest('table').querySelector('thead');
@@ -22164,7 +22191,12 @@ function g118하던(){ const w = liveOf(S.mid); if(!w){ go('workout'); return; }
 <style>
 /* 안 A — 종목 줄 바로 아래 숫자판 (kpin=1 · 11/28 23:16 대표 「1번 시안」) */
 #kpad.kpin{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;max-width:none!important;margin:6px 0 12px!important;border-radius:18px!important;border:1.5px solid #b89a7e!important;box-shadow:0 6px 18px -10px rgba(65,41,33,0.10)!important;padding:10px 12px 12px!important;z-index:5}
-body.kpon.kpinon #main{padding-bottom:140px!important}
+body.kpon.kpinon #main{padding-bottom:24px!important}
+body.kpon.kpinon #foot{display:none!important}
+#kpad.kpin .kp2pad > *{height:var(--kk,50px)!important;min-height:0!important}
+#kpad.kpin.kpS .kp2vals > *{min-height:0!important;height:56px!important;padding-top:6px!important;padding-bottom:6px!important}
+#kpad.kpin.kpS .kp2foot{margin-top:8px!important}
+body.kpon.kpinon #toast{display:none!important}      /* 「…로 넘어가요」 알림이 다음 종목 · 완료 · 표를 덮음 — 숫자판이 그 종목 줄로 직접 옮겨가 알림이 필요 없음 */      /* 숫자판에 「완료」가 있어 아래 줄은 숫자판 열린 동안 숨김 */
 </style>
 
 <script>
