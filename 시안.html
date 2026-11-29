@@ -4503,6 +4503,9 @@ body.g48on #sheetbox{padding-bottom:400px!important}
 #main .g128go::after,
 #g129bar .g129go::after,
 #g124m .go::after,
+#sheetbox .g124.cg1 .g124q.now::after,
+#sheetbox .g124.cg2 .g124q.now::after,
+#sheetbox .g124 .btn.main.now::after,
 [data-act^="saveintake:"]::after,
 #sheetbox.g125w .g93go::after{      /* 11/28 20:53 대표 「올리기에도 광택 · 왜 자꾸 톤을 다르게 가냐」 — 몰아서 올리기 · 피드백 보내기 */
   content:""!important;position:absolute!important;inset:0!important;border-radius:inherit!important;pointer-events:none!important;z-index:3!important;
@@ -5322,6 +5325,15 @@ html body #sheetbox .g124ib b{color:#1f1813!important}
 html body #sheetbox .g124ib span{color:#6f4a2f!important}
 html body #sheetbox .g124ib.no span{color:#5d5249!important}
 html body #sheetbox .g124tw input{color:#1f1813!important;background:#fff!important}html body #sheetbox .g124tw em{color:#5d5249!important}
+
+/* g124 안내 효과 시안 색 (cg=1~4) */
+html body #sheetbox .g124.cg1 .g124q.now,html body #sheetbox .g124.cg2 .g124q.now{background:#fbf7f1!important;box-shadow:0 0 0 1.5px #cdb79e!important}
+html body #sheetbox .g124.cg1 .g124q.now > b::before,html body #sheetbox .g124.cg2 .g124q.now > b::before{background:#6f4a2f!important}
+html body #sheetbox .g124 .btn.main.now{position:relative;overflow:hidden}
+html body #sheetbox .g124pg b{color:#1f1813!important}html body #sheetbox .g124pg span{background:#ece3d8!important}html body #sheetbox .g124pg i{background:#6f4a2f!important}
+html body #sheetbox .g124fold{background:#f5efe7!important;border:1.5px solid #e6ddd2!important}
+html body #sheetbox .g124fold b{color:#5d5249!important}html body #sheetbox .g124fold span{color:#1f1813!important}html body #sheetbox .g124fold em{color:#6f4a2f!important}
+html body #sheetbox .g124 .g124q.now > *{position:relative;z-index:4}      /* 광택은 칸 바탕에만 · 단추 글자는 그 위 (01:xx 첫 시안에서 글자가 씻겨 보임) */
 </style></head>
 <body>
 <div class="pwabar" id="pwabar"></div>
@@ -22172,10 +22184,14 @@ function g118하던(){ const w = liveOf(S.mid); if(!w){ go('workout'); return; }
     const 누름 = a => { const b = el.querySelector(`[data-act="${a}"]`); if(b) b.click(); };
     const c = e.code || '', k = /^Numpad[0-9]$/.test(c) ? c.slice(-1) : c === 'NumpadDecimal' ? '.' : c === 'NumpadEnter' ? 'Enter' : e.key;
     if(/^[0-9]$/.test(k) || k === '.' || k === ',' || k === 'Backspace'){ e.preventDefault(); e.stopImmediatePropagation(); 누름(k === 'Backspace' ? p + 'kpbs' : p + 'kpk:' + (k === ',' ? '.' : k)); return; }
-    if(k === 'Enter'){ e.preventDefault(); e.stopImmediatePropagation();      /* 엔터 = 친 값 기록 · 판 · 칸 그대로 */
-      if(p){ 편넣기(); 편판 = { i:편판.i, j:편판.j, f:편판.f, v:'', 새로:true }; 편다시(); } else { 자판넣기(); 자판 = { ...자판, v: (() => { const w = live(), it = w.items[자판.it != null ? 자판.it : w.cur], st = it && it.sets[자판.i]; return st ? String(자판.f === 'kg' ? kgfmt(st.kg) : (st.reps || '')) : ''; })(), 새로:true }; render(); 자판그리기(); }
-      toast('기록했어요'); return; }
-    if(k === 'Tab' || /^Arrow/.test(k)){ e.preventDefault(); e.stopImmediatePropagation(); const 방 = k === 'Tab' ? (e.shiftKey ? 'ArrowLeft' : 'ArrowRight') : k;
+    /* 11/29 12:30 대표 「엔터는 완료 눌리고 숫자판 닫힘 · 방향키로 자유 이동 · 무게와 횟수는 탭키로」 */
+    if(k === 'Enter'){ e.preventDefault(); e.stopImmediatePropagation(); 누름(p + 'kpok'); return; }      /* 엔터 = 완료 (친 값 기록 + 숫자판 닫힘) */
+    if(k === 'Tab'){ e.preventDefault(); e.stopImmediatePropagation();      /* 탭 · 시프트+탭 = 같은 세트의 무게 ↔ 횟수만 */
+      const 딴 = 지금.f === 'kg' ? 'reps' : 지금.f === 'reps' ? 'kg' : null; if(!딴) return;
+      const 칸 = p ? document.querySelector(`#sheetbox [data-act="g48k:${편판.i}:${편판.j}:${딴}"]`) : (자판.it != null ? document.querySelector(`[data-act="plk:${자판.it}:${자판.i}:${딴}"]`) : null);
+      if(칸){ 칸.click(); return; }
+      if(!p && 자판.it == null){ 자판넣기(); 자판 = { ...자판, f:딴, v:'', 새로:true }; 자판그리기(); } return; }
+    if(/^Arrow/.test(k)){ e.preventDefault(); e.stopImmediatePropagation(); const 방 = k;      /* 방향키 = 표 안 자유 이동 */
       if(!p){ 칸이동(방); return; }
       /* 기록 수정 표 — 화면 자리로 칸을 묶어 상하좌우 */
       const 칸들 = [...document.querySelectorAll('#sheetbox [data-act^="g48k:"]')].filter(x => x.getClientRects().length && !유산소인가G(+x.dataset.act.split(':')[1]));
@@ -22364,6 +22380,21 @@ body:has(#sheet.open) #main.anim > *:not(.ggpulse):not(.g29now){animation-play-s
     ['meals', '하루 몇 끼', ['1끼', '2끼', '3끼', '4끼 이상']],
   ];
   let 답 = {}, 통과 = false;
+  /* 11/29 대표 「어차피 다 입력해야 · 입력해야 하는 곳 광택이 지나간다거나 뭘 해야 하는지 가이드 · 항목은 다 떠 있는 게 맞고 · 아이디어 · 시안을 줘야 고르지」
+     시안 : 주소 cg=1 지금 칸 광택 · cg=2 광택 + 고르면 다음 칸으로 내려감 · cg=3 맨 위 진행 줄 · cg=4 고른 칸은 한 줄로 접힘 (모두 : 덜 고르고 보내기 누르면 빠진 칸으로 가서 테 깜빡) */
+  const 안 = +((location.search.match(/[?&]cg=(\d)/) || [])[1] || 0);
+  const 차례 = () => ['goal', 'act', 'days'].concat(목표필요() ? ['tw', 'until'] : []).concat(['meals']);
+  const 됨 = k => k === 'tw' ? +답.tw > 0 : !!답[k];
+  const 다음키 = () => 차례().find(k => !됨(k)) || null;
+  const 이름of = { goal:'목적', act:'평소 활동량', days:'주 몇 회 운동 나와요', tw:'목표 몸무게', until:'언제까지', meals:'하루 몇 끼' };
+  const 값말 = k => k === 'act' ? 활말(답.act)[0] : k === 'tw' ? 답.tw + 'kg' : 답[k];
+  let 펼친 = null;
+  const 표시맞춤 = (내려가기) => { const box = document.querySelector('#sheetbox .g124'); if(!box) return; const 지금 = 다음키();
+    box.querySelectorAll('.g124q[data-k]').forEach(q => { const k = q.dataset.k; q.classList.toggle('now', (안 === 1 || 안 === 2) && k === 지금); q.classList.toggle('done', 됨(k)); });
+    const 보 = box.querySelector('[data-act="g124:send"]'); if(보){ 보.classList.toggle('off', !다() && 안 === 0); 보.classList.toggle('wait', !다() && 안 > 0); 보.classList.toggle('now', 다() && (안 === 1 || 안 === 2)); 보.textContent = 다() ? '요청 보내기' : '다 골라 주세요'; }
+    const 줄 = box.querySelector('.g124pg'); if(줄){ const N = 차례().length, n = 차례().filter(됨).length; 줄.querySelector('b').textContent = `${n} / ${N}`; 줄.querySelector('i').style.width = Math.round(n / N * 100) + '%'; }
+    if(내려가기 && 안 === 2){ const 갈 = 지금 ? box.querySelector(`.g124q[data-k="${지금}"]`) : 보; if(갈) setTimeout(() => 갈.scrollIntoView({ block:'center', behavior:'smooth' }), 60); } };
+  const 빠진데로 = () => { const k = 다음키(), q = k && document.querySelector(`#sheetbox .g124q[data-k="${k}"]`); if(!q) return; q.scrollIntoView({ block:'center', behavior:'smooth' }); q.classList.remove('miss'); void q.offsetWidth; q.classList.add('miss'); };
   window.__g124답 = null;
   const 인바디 = mid => { if(인바디없는척) return null; const l = ((typeof D !== 'undefined' && D.blog) || {})[mid] || []; return l.length ? l[l.length - 1] : null; };
   const 목표필요 = () => 답.goal && 답.goal !== '지금 유지';
@@ -22374,15 +22405,19 @@ body:has(#sheet.open) #main.anim > *:not(.ggpulse):not(.g29now){animation-play-s
     return z ? `<div class="g124ib"><b>인바디 ${날(z.date)}</b><span>${z.w}kg · 체지방 ${z.fp}%</span></div>`
              : `<div class="g124ib no"><b>인바디 기록이 없어요</b><span>센터에서 측정하면 칼로리를 정해 드려요</span></div>`; };
   const 단추들 = (k, 보기) => `<div class="g124c">${보기.map(v => `<button type="button" class="${답[k] === v ? 'on' : ''}" data-act="g124:${k}:${esc(v)}">${esc(v)}</button>`).join('')}</div>`;
-  const 창 = () => `<div class="g124"><div class="h2">칼로리 계산에 필요해요</div>
+  const 칸 = (k, 속) => (안 === 4 && 됨(k) && 펼친 !== k && k !== 'tw')
+      ? `<button type="button" class="g124q g124fold done" data-k="${k}" data-act="g124open:${k}"><b>${이름of[k]}</b><span>${esc(값말(k))}</span><em>✓ 바꾸기</em></button>`
+      : `<div class="g124q" data-k="${k}"><b>${이름of[k]}</b>${속}</div>`;
+  const 창 = () => `<div class="g124 cg${안}"><div class="h2">칼로리 계산에 필요해요</div>
+    ${안 === 3 ? `<div class="g124pg"><b>0 / ${차례().length}</b><span><i></i></span></div>` : ''}
     ${인바디줄()}
-    <div class="g124q"><b>목적</b>${단추들('goal', 고르기[0][2])}</div>
-    <div class="g124q"><b>평소 활동량</b><div class="g124act">${활동.map(k => { const [t, s] = 활말(k); return `<button type="button" class="${답.act === k ? 'on' : ''}" data-act="g124a:${esc(k)}"><b>${esc(t)}</b><small>${esc(s)}</small></button>`; }).join('')}</div></div>
-    <div class="g124q"><b>주 몇 회 운동 나와요</b>${단추들('days', 고르기[1][2])}</div>
-    ${목표필요() ? `<div class="g124q"><b>목표 몸무게</b><div class="g124tw"><input type="text" inputmode="decimal" placeholder="${(인바디(S.mid) || {}).w ? '지금 ' + 인바디(S.mid).w : '예) 55'}" value="${답.tw || ''}" data-g124tw="1"><em>kg</em></div></div>
-      <div class="g124q"><b>언제까지</b>${단추들('until', 기간.map(x => x[0]))}</div>` : ''}
-    <div class="g124q"><b>하루 몇 끼</b>${단추들('meals', 고르기[2][2])}</div>
-    <button class="btn main${다() ? '' : ' off'}" data-act="g124:send">${다() ? '요청 보내기' : '다 골라 주세요'}</button></div>`;
+    ${칸('goal', 단추들('goal', 고르기[0][2]))}
+    ${칸('act', `<div class="g124act">${활동.map(k => { const [t, s] = 활말(k); return `<button type="button" class="${답.act === k ? 'on' : ''}" data-act="g124a:${esc(k)}"><b>${esc(t)}</b><small>${esc(s)}</small></button>`; }).join('')}</div>`)}
+    ${칸('days', 단추들('days', 고르기[1][2]))}
+    ${목표필요() ? 칸('tw', `<div class="g124tw"><input type="text" inputmode="decimal" placeholder="${(인바디(S.mid) || {}).w ? '지금 ' + 인바디(S.mid).w : '예) 55'}" value="${답.tw || ''}" data-g124tw="1"><em>kg</em></div>`) + 칸('until', 단추들('until', 기간.map(x => x[0]))) : ''}
+    ${칸('meals', 단추들('meals', 고르기[2][2]))}
+    <button class="btn main${다() || 안 ? '' : ' off'}" data-act="g124:send">${다() ? '요청 보내기' : '다 골라 주세요'}</button></div>`;
+  const 다시그림 = (내려가기) => { 펼친 = null; drawSheet(); setTimeout(() => 표시맞춤(내려가기), 0); };
   /* 확인 창 — 앱 규칙 : 주변 검게 · 가운데 · 단추 둘(다시 고르기 · 맞아요) / 하나(확인) */
   const 창띄우기 = (제목, 설명, 단추, 하면, 둘) => { let o = document.getElementById('g124m'); if(o) o.remove();
     o = document.createElement('div'); o.id = 'g124m';
@@ -22394,18 +22429,20 @@ body:has(#sheet.open) #main.anim > *:not(.ggpulse):not(.g29now){animation-play-s
     o.querySelector('.go').addEventListener('click', () => { 닫(); if(하면) 하면(); }); };
   window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act]'); if(!b) return; const a = b.getAttribute('data-act');
     if(a.startsWith('g124a:')){ e.preventDefault(); e.stopImmediatePropagation(); const k = a.slice(6), [t, s] = 활말(k);
-      창띄우기(`「${esc(t)}」 맞나요?`, esc(s), '맞아요', () => { 답.act = k; drawSheet(); }, true); return; }
+      창띄우기(`「${esc(t)}」 맞나요?`, esc(s), '맞아요', () => { 답.act = k; 다시그림(true); }, true); return; }
+    if(a.startsWith('g124open:')){ e.preventDefault(); e.stopImmediatePropagation(); 펼친 = a.slice(9); drawSheet(); setTimeout(() => 표시맞춤(false), 0); return; }
     if(a.startsWith('g124:')){ e.preventDefault(); e.stopImmediatePropagation(); const [, k, ...v] = a.split(':');
-      if(k === 'send'){ if(!다()) return;
+      if(k === 'send'){ if(!다()){ if(안) 빠진데로(); return; }
         const 달 = (기간.find(x => x[0] === 답.until) || [0, 0])[1], d = new Date(TODAY + 'T00:00:00'); d.setMonth(d.getMonth() + 달);
         window.__g124답 = { goal: 답.goal, act: 답.act, days: 답.days, meals: 답.meals, tw: 목표필요() ? +답.tw : null, until: 목표필요() ? 답.until : null, date: 목표필요() ? d.toISOString().slice(0, 10) : null, 인바디: !!인바디(S.mid) };
         통과 = true; closeSheet(); setTimeout(() => 누르기('dreq:ask'), 120); return; }
-      답[k] = v.join(':'); drawSheet(); return; }
+      답[k] = v.join(':'); 다시그림(true); return; }
     if(a !== 'dreq:ask' || S.who === 'tr') return;
     if(통과){ 통과 = false; return; }
-    e.preventDefault(); e.stopImmediatePropagation(); 답 = {}; openSheet(창); }, true);
+    e.preventDefault(); e.stopImmediatePropagation(); 답 = {}; 펼친 = null; openSheet(창); setTimeout(() => 표시맞춤(false), 0); }, true);
   document.addEventListener('input', e => { if(e.target && e.target.dataset && e.target.dataset.g124tw){ 답.tw = e.target.value.replace(/[^0-9.]/g, '');
-    const 보 = document.querySelector('#sheetbox .g124 [data-act="g124:send"]'); if(보){ 보.classList.toggle('off', !다()); 보.textContent = 다() ? '요청 보내기' : '다 골라 주세요'; } } }, true);
+    표시맞춤(false); } }, true);
+  document.addEventListener('change', e => { if(e.target && e.target.dataset && e.target.dataset.g124tw && +답.tw > 0) 표시맞춤(true); }, true);
   /* 요청 줄에 답을 같이 담는다 (원래 요청 코드는 그대로 · spost 만 감쌈) */
   const 원post = spost;
   spost = function(표, 줄들, ...나머지){ if(표 === 'diet_reqs' && window.__g124답 && Array.isArray(줄들) && 줄들[0]){ 줄들[0].survey = window.__g124답; try{ localStorage.setItem('g124:' + (줄들[0].member_id || ''), JSON.stringify(window.__g124답)); }catch(e){} window.__g124답 = null; } return 원post.call(this, 표, 줄들, ...나머지); };
@@ -22456,6 +22493,21 @@ body:has(#sheet.open) #main.anim > *:not(.ggpulse):not(.g29now){animation-play-s
 #g124m button{flex:1;height:52px;border-radius:12px;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
 #g124m .go{background:#f7eee8;color:#6f4a2f;border:0}
 #g124m .sub{background:#ffffff;color:#6f4a2f;border:1.5px solid #b89a7e}
+</style>
+<style>
+/* 안내 효과 시안 (cg=1~4) — 색은 밝은톤_덧칠.css 에도 */
+.g124 .g124q{border-radius:14px;transition:background .25s,box-shadow .25s}
+.g124.cg1 .g124q.now,.g124.cg2 .g124q.now{position:relative;overflow:hidden;background:#fbf7f1;box-shadow:0 0 0 1.5px rgba(65,41,33,.08);padding:10px 12px;margin:0 -12px}
+.g124.cg1 .g124q.now > b::before,.g124.cg2 .g124q.now > b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#f7eee8;margin-right:7px;vertical-align:2px}
+.g124pg{display:flex;align-items:center;gap:10px}
+.g124pg b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;flex:none}
+.g124pg span{flex:1;height:8px;border-radius:999px;background:#ffffff;overflow:hidden}
+.g124pg i{display:block;height:100%;width:0;border-radius:999px;background:#f7eee8;transition:width .35s}
+.g124fold{display:flex;align-items:baseline;gap:8px;width:100%;min-height:48px;padding:10px 14px;border:1.5px solid #b89a7e;background:#ffffff;font:inherit;text-align:left;cursor:pointer}
+.g124fold b{margin:0!important;font-size:14px!important;flex:none}.g124fold span{font-size:15px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.g124fold em{margin-left:auto;font-style:normal;font-size:13px;font-weight:700;flex:none}
+.g124 .btn.main.wait{opacity:.55}
+@keyframes g124miss{0%,100%{box-shadow:0 0 0 0 rgba(65,41,33,.08)}30%,70%{box-shadow:0 0 0 3px rgba(65,41,33,.08)}}
+.g124 .g124q.miss{animation:g124miss .9s ease 2}
 </style>
 
 <script>
