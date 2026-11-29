@@ -5334,30 +5334,33 @@ html body #sheetbox .g124pg b{color:#1f1813!important}html body #sheetbox .g124p
 html body #sheetbox .g124fold{background:#f5efe7!important;border:1.5px solid #e6ddd2!important}
 html body #sheetbox .g124fold b{color:#5d5249!important}html body #sheetbox .g124fold span{color:#1f1813!important}html body #sheetbox .g124fold em{color:#6f4a2f!important}
 html body #sheetbox .g124 .g124q.now > *{position:relative;z-index:4}      /* 광택은 칸 바탕에만 · 단추 글자는 그 위 (01:xx 첫 시안에서 글자가 씻겨 보임) */
-/* 11/29 13:04 숫자판 배열 — 왼쪽 [무게][횟수] 위아래 · 오른쪽 방향키(키보드 꼴) · 숫자 · (−) 세트 (+) | 완료
-   강조 : 완료(브라운) › 지금 칸(브라운 테 2px) › 방향키 › 숫자 › 세트 −＋ › 이 세트 삭제 · 누르는 자리 40 이상 */
-html body #kpad .kp2hd{align-items:center!important;margin:0 0 8px!important}
-html body #kpad .kp2hd b{flex:1;max-width:none!important;font-size:16px!important}
-html body #kpad .kp2top{--kr:44px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:10px}
-html body #kpad .kp2top.one{grid-template-columns:1fr}
-html body #kpad .kp2vals{display:grid!important;grid-template-columns:1fr!important;grid-template-rows:var(--kr) var(--kr);gap:6px!important;margin:0!important}
-html body #kpad .kp2val{flex-direction:row!important;align-items:center;justify-content:space-between;gap:8px!important;min-height:0!important;height:auto!important;padding:0 12px!important;border-radius:12px!important;background:#f6f1ea!important}
-html body #kpad .kp2val.on{background:#fff!important;box-shadow:inset 0 0 0 2px #6f4a2f!important}
-html body #kpad .kp2val small{font-size:14px!important;font-weight:700!important;color:#5d5249!important}
-html body #kpad .kp2val b{font-size:22px!important;line-height:1!important;white-space:nowrap}
-html body #kpad .kp2val b em{font-size:14px!important}
-html body #kpad .kp2dir{display:grid;grid-template:". u ." var(--kr) "l d r" var(--kr) / 46px 46px 46px;gap:6px}
-html body #kpad .kp2ar{display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:12px;background:#e6d8c7!important;color:#6f4a2f!important;cursor:pointer;touch-action:manipulation}
-html body #kpad .kp2ar.ArrowUp{grid-area:u}html body #kpad .kp2ar.ArrowLeft{grid-area:l}html body #kpad .kp2ar.ArrowDown{grid-area:d}html body #kpad .kp2ar.ArrowRight{grid-area:r}
-html body #kpad .kp2ar:active{background:#6f4a2f!important;color:#fbf8f4!important}
-html body #kpad .kp2ar.off{background:#f3ece4!important;color:#cdb79e!important;pointer-events:none}
-html body #kpad .kp2pad button{touch-action:manipulation}
+/* 11/29 13:28 숫자판 배열 (대표 그림) — 가운데 무게 · 횟수 · 둘레에 얇은 띠 네 개(위 · 아래 = 가로 · 왼쪽 · 오른쪽 = 세로) · 보이는 띠 22 · 누르는 자리 40 · 숫자 단추 40
+   강조 : 완료(브라운) › 지금 칸(테) › 숫자 › 이동 띠 · 세트 −＋ › 이 세트 삭제 */
+html body #kpad .kp2x .kp2hd{display:flex!important;align-items:center!important;height:26px;margin:0 0 6px!important}
+html body #kpad .kp2x .kp2hd b{flex:1;max-width:none!important;font-size:16px!important}
+html body #kpad .kp2x .kp2top{display:grid;grid-template:". u ." 22px "l v r" 58px ". d ." 22px / 22px minmax(0,1fr) 22px;gap:5px;margin-bottom:14px}
+html body #kpad .kp2x .kp2vals{grid-area:v;margin:0!important}
+html body #kpad .kp2x .kp2val{min-height:0!important;height:58px!important;padding:7px 12px!important;border-radius:14px!important;justify-content:center;gap:3px!important;box-sizing:border-box}
+html body #kpad .kp2x .kp2val small{line-height:1.2}
+html body #kpad .kp2x .kp2val b{font-size:24px!important;line-height:1!important;white-space:nowrap}
+html body #kpad .kp2ar{position:relative;padding:0;border:0;background:none!important;cursor:pointer;touch-action:manipulation;width:100%;height:100%;min-width:0;min-height:0}
+html body #kpad .kp2ar i{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:11px;background:#f3ece4!important;color:#6f4a2f!important}
+html body #kpad .kp2ar:active i{background:#6f4a2f!important;color:#fbf8f4!important}
+html body #kpad .kp2ar.off{pointer-events:none}html body #kpad .kp2ar.off i{background:#f9f5f0!important;color:#d3c7b9!important}
+html body #kpad .kp2ar.ArrowUp{grid-area:u}html body #kpad .kp2ar.ArrowLeft{grid-area:l}html body #kpad .kp2ar.ArrowRight{grid-area:r}html body #kpad .kp2ar.ArrowDown{grid-area:d}
+html body #kpad .kp2ar.ArrowUp,html body #kpad .kp2ar.ArrowDown{width:112px;justify-self:center}
+html body #kpad .kp2ar::before{content:"";position:absolute}
+html body #kpad .kp2ar.ArrowUp::before{inset:-14px 0 -5px}html body #kpad .kp2ar.ArrowDown::before{inset:-5px 0 -14px}
+html body #kpad .kp2ar.ArrowLeft::before{inset:-4px -5px -4px -14px}html body #kpad .kp2ar.ArrowRight::before{inset:-4px -14px -4px -5px}
+html body #kpad .kp2x .kp2hd{position:relative}html body #kpad .kp2x .kp2pad{position:relative}
+html body #kpad .kp2pad button{touch-action:manipulation}html body #kpad .kp2x .kp2pad button{height:40px!important}
 html body #kpad .kp2foot{margin-top:10px!important}
-html body #kpad .kp2set{display:flex;align-items:center;justify-content:space-between;height:52px;border-radius:12px;background:#fff!important;border:1.5px solid #cdb79e!important;padding:0 5px;box-sizing:border-box}
-html body #kpad .kp2set b{font-size:16px;font-weight:800;color:#1f1813!important}
-html body #kpad .kp2set button{height:40px!important;min-height:0!important;width:40px!important;flex:none!important;border:0!important;border-radius:10px!important;padding:0!important;font-size:22px!important;background:#f3ece4!important;color:#6f4a2f!important}
+html body #kpad .kp2set{display:flex;align-items:center;justify-content:space-between;height:52px;border-radius:12px;background:#fff!important;border:1.5px solid #cdb79e!important;padding:0 2px;box-sizing:border-box}
+html body #kpad .kp2set b{font-size:15px;font-weight:800;color:#1f1813!important;white-space:nowrap}
+html body #kpad .kp2set button{height:46px!important;min-height:0!important;width:42px!important;flex:none!important;border:0!important;border-radius:10px!important;padding:0!important;font-size:22px!important;background:none!important;color:#6f4a2f!important}
+html body #kpad .kp2set button:active{background:#f3ece4!important}
 html body #kpad .kp2set button.off{opacity:.35;pointer-events:none}
-html body #kpad.kpS .kp2top{--kr:40px;margin-bottom:8px}html body #kpad.kpS .kp2hd{margin-bottom:4px!important}html body #kpad.kpS .kp2foot{margin-top:8px!important}
+html body #kpad.kpS .kp2foot{margin-top:8px!important}
 body.kpon:not(.kpinon) #main{padding-bottom:470px!important}body.g48on #sheetbox{padding-bottom:470px!important}
 /* 표 — 입력 중인 칸 하나만 (바뀐 칸 테 · 옛 「지금」 안쪽 테 없앰) · 금색 = 지금 하나 · 움직임 없음(테 깜빡임 금지 규칙) */
 html body #main .pltb .plc.ch,html body #sheetbox .pltb .plc.ch,html body #main .pltb .plc.now,html body #main .plc.kp-on.now{box-shadow:none!important}
@@ -22062,9 +22065,10 @@ function g118하던(){ const w = liveOf(S.mid); if(!w){ go('workout'); return; }
     /* 11/29 13:04 대표 「하나의 방향키처럼 상하좌우 · 키보드 역할 · 3/2세트 · 옅은 숫자 설명은 없애 · 크기 배열 강조 다시 정리」
        강조 순서 = 완료(브라운) › 지금 칸(브라운 테) › 방향키(짙은 베이지) › 숫자(옅은 베이지) › 세트 −＋(흰 테) › 이 세트 삭제(글) */
     const 꼴 = { ArrowUp:['위 칸', 'M4.5 12.5 10 7l5.5 5.5'], ArrowLeft:['왼쪽 칸', 'M12.5 4.5 7 10l5.5 5.5'], ArrowDown:['아래 칸', 'M4.5 7.5 10 13l5.5-5.5'], ArrowRight:['오른쪽 칸', 'M7.5 4.5 13 10l-5.5 5.5'] };
-    const 방향 = Object.entries(꼴).map(([k, [말, d]]) => `<button type="button" class="kp2ar ${k}" data-act="${o.p}kpar:${k}" aria-label="${말}"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></button>`).join('');
-    return `<div class="kp2"><div class="kp2hd"><b>${esc(o.이름)}</b>${o.삭제 ? `<button class="kp2del" data-act="${o.삭제}">이 세트 삭제</button>` : ''}</div>
-      <div class="kp2top${o.표 ? '' : ' one'}"><div class="kp2vals">${칸('kg', '무게', 'kg')}${칸('reps', '횟수', '회')}</div>${o.표 ? `<div class="kp2dir" role="group" aria-label="칸 이동">${방향}</div>` : ''}</div>
+    /* 13:27 대표 「왜 아예 바꿔버려 · 무게 횟수는 중앙에 두고 상하좌우 버튼을 작게 · 네모 크게 안 해도 · 숫자판을 좀 줄이든지」 */
+    const 화살 = k => o.표 ? `<button type="button" class="kp2ar ${k}" data-act="${o.p}kpar:${k}" aria-label="${꼴[k][0]}"><i><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${꼴[k][1]}"/></svg></i></button>` : '';
+    return `<div class="kp2${o.표 ? ' kp2x' : ''}"><div class="kp2hd"><b>${esc(o.이름)}</b>${o.삭제 ? `<button class="kp2del" data-act="${o.삭제}">이 세트 삭제</button>` : ''}</div>
+      <div class="kp2top">${화살('ArrowUp')}${화살('ArrowLeft')}<div class="kp2vals">${칸('kg', '무게', 'kg')}${칸('reps', '횟수', '회')}</div>${화살('ArrowRight')}${화살('ArrowDown')}</div>
       <div class="kp2pad">${숫.map(k => k === '⌫' ? `<button class="fn" data-act="${o.p}kpbs" aria-label="지우기">⌫</button>` : k === '.' ? `<button class="fn${o.f === 'kg' ? '' : ' off'}" data-act="${o.p}kpk:.">.</button>` : `<button data-act="${o.p}kpk:${k}">${k}</button>`).join('')}</div>
       <div class="kp2foot"><div class="kp2set"><button type="button" class="kp2sm${o.N > 1 ? '' : ' off'}" data-act="${o.p}kpsm" aria-label="세트 빼기">−</button><b>세트</b><button type="button" class="kp2sp" data-act="${o.p}kpsp" aria-label="세트 더하기">＋</button></div><button class="kp2ok" data-act="${o.p}kpok">완료</button></div></div>`; };
   const 자리그리기 = () => { const el = document.getElementById('kpad'); if(!el) return;
@@ -22101,7 +22105,7 @@ function g118하던(){ const w = liveOf(S.mid); if(!w){ go('workout'); return; }
     const 패드 = kp.querySelector('.kp2pad'); if(패드){ const 가용 = 바닥 - 위 - 줄.getBoundingClientRect().height - 4;
       /* 여유가 없으면 kpS(여백 · 값 칸 · 방향키 40) → 그래도 숫자 단추는 40 아래로 안 줄임 */
       kp.classList.remove('kpS'); const 재 = () => Math.floor((가용 - (kp.getBoundingClientRect().height - 패드.getBoundingClientRect().height) - 18) / 4); let 키 = 재(); if(키 < 44){ kp.classList.add('kpS'); 키 = 재(); }
-      키 = Math.max(40, Math.min(46, 키)); if(kp.style.getPropertyValue('--kk') !== 키 + 'px') kp.style.setProperty('--kk', 키 + 'px'); }
+      키 = 40; if(kp.style.getPropertyValue('--kk') !== 키 + 'px') kp.style.setProperty('--kk', 키 + 'px'); }
     document.querySelectorAll('.plc.kp-on').forEach(x => { if(x.dataset.act !== `plk:${자판.it}:${자판.i}:${자판.f}`) x.classList.remove('kp-on'); });
     { const c = document.querySelector(`[data-act="plk:${자판.it}:${자판.i}:${자판.f}"]`); if(c && !c.classList.contains('kp-on')) c.classList.add('kp-on');      /* 칸 표시도 그리기 전에 */
       const 넓 = c && c.closest('.plcs.wide'); if(넓){ const a = c.getBoundingClientRect(), z = 넓.getBoundingClientRect(), 밀 = a.right > z.right ? a.right - z.right + 2 : a.left < z.left ? a.left - z.left - 2 : 0;      /* 세트 5개부터 표가 옆으로 밀림 → 지금 칸이 보이게 (줄 모두 같이) */
@@ -22197,11 +22201,6 @@ function g118하던(){ const w = liveOf(S.mid); if(!w){ go('workout'); return; }
     else if(방 === 'ArrowRight') 갈 = cs[ci + 1] || (줄들[ri + 1] || { cs:[] }).cs[0];
     else { const 다 = 줄들[ri + (방 === 'ArrowDown' ? 1 : -1)]; if(다){ const 그 = 다.cs.filter(c => c.f === f); 갈 = 그[Math.min(빈칸 ? 같은.length : Math.max(0, 같은.indexOf(cs[ci])), 그.length - 1)] || 다.cs[0]; } }
     return 갈 ? 갈.el : null; };
-  /* 탭 = 무게 → 횟수 → 다음 세트 무게 … → 다음 종목 · 시프트+탭 = 거꾸로 (12:47 대표) */
-  const 탭칸 = (p, 뒤로) => { const 나 = 지금칸(p); if(!나) return null; const 줄 = 나.closest('.plr');
-    const 길 = []; 칸줄들(p).forEach(z => z.cs.slice().sort((a, b) => a.j - b.j || (a.f === b.f ? 0 : a.f === 'kg' ? -1 : 1)).forEach(c => 길.push({ ...c, 줄:z.el })));
-    const k = 길.findIndex(c => c.el === 나); if(k >= 0) return (길[k + (뒤로 ? -1 : 1)] || {}).el || null;
-    const 끝 = 길.map(c => c.줄).lastIndexOf(줄); return (길[뒤로 ? 끝 : 끝 + 1] || {}).el || null; };
   const 방향꺼짐 = p => { const el = document.getElementById('kpad'); if(el) el.querySelectorAll('.kp2ar').forEach(b => b.classList.toggle('off', !갈칸(p, b.dataset.act.split(':')[1]))); };
 
   /* 옅은 숫자 그대로 — 안 치고 탭 · 완료 */
@@ -22248,10 +22247,10 @@ function g118하던(){ const w = liveOf(S.mid); if(!w){ go('workout'); return; }
     /* 11/29 12:30 대표 「엔터는 완료 눌리고 숫자판 닫힘 · 방향키로 자유 이동 · 무게와 횟수는 탭키로」 */
     if(k === 'Enter'){ e.preventDefault(); e.stopImmediatePropagation(); 누름(p + 'kpok'); return; }      /* 엔터 = 완료 (친 값 기록 + 숫자판 닫힘) */
     if(k === 'Tab'){ e.preventDefault(); e.stopImmediatePropagation();
-      if(!p && 자판.it == null){ const 딴 = 자판.f === 'kg' ? 'reps' : 'kg'; 자판넣기(); 자판 = { ...자판, f:딴, v:'', 새로:true }; 자판그리기(); return; }
-      if(!e.shiftKey){ if(p) 옅채움G(); else 옅채움W(); }      /* 안 치고 탭 = 옅은 숫자 그대로 (옛 「다음 세트」와 같음) */
-      if(p) 편넣기(); else 자판넣기();
-      const 갈 = 탭칸(p, e.shiftKey); if(갈) 갈.click(); else if(p) 편다시(); else { render(); 자판그리기(); } return; }
+      /* 11/29 13:28 대표 「탭키는 무게 횟수만 왔다갔다 · 또 세트가 움직이잖아」 (12:47 「다음 세트까지」 를 대신함) — 탭 · 시프트+탭 = 같은 세트의 무게 ↔ 횟수만 · 세트 · 종목 이동 = 방향키 */
+      const 딴 = 지금.f === 'kg' ? 'reps' : 'kg';
+      if(!p && 자판.it == null){ 자판넣기(); 자판 = { ...자판, f:딴, v:'', 새로:true }; 자판그리기(); return; }
+      const 짝 = document.querySelector(p ? `#sheetbox [data-act="g48k:${편판.i}:${편판.j}:${딴}"]` : `#main [data-act="plk:${자판.it}:${자판.i}:${딴}"]`); if(짝) 짝.click(); return; }
     if(/^Arrow/.test(k)){ e.preventDefault(); e.stopImmediatePropagation(); const 갈 = 갈칸(p, k); if(갈) 갈.click(); return; }
     if(k === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); 누름(p + 'kpok'); } }, true);
 })();
